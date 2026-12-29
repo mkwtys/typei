@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import path from 'node:path'
 import yargs from 'yargs'
 import { interactiveUpdate } from '../lib/interactiveUpdate.js'
 
@@ -24,6 +25,10 @@ interactiveUpdate({ update: argv.update })
     process.exit(0)
   })
   .catch((err) => {
-    console.log(err)
+    if (err?.code === 'ENOENT' && err.path === path.resolve('package.json')) {
+      console.error('No package.json found in the current directory. Run typei from your project root.')
+    } else {
+      console.log(err)
+    }
     process.exit(1)
   })
