@@ -1,4 +1,4 @@
-import { execaCommand } from 'execa'
+import { execa, execaCommand } from 'execa'
 import { vi, describe, it, expect } from 'vitest'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -45,6 +45,20 @@ function test(packageManager, fixtureName) {
 }
 
 describe('typei', () => {
+  it('explains how to run the CLI when package.json is missing', async () => {
+    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'typei-empty-'))
+    try {
+      const cli = path.join(import.meta.dirname, '..', 'bin', 'typei.js')
+      const { exitCode, stdout, stderr } = await execa(process.execPath, [cli], { cwd, reject: false })
+
+      expect(exitCode).toBe(1)
+      expect(stdout).toBe('')
+      expect(stderr).toBe('No package.json found in the current directory. Run typei from your project root.')
+    } finally {
+      fs.rmSync(cwd, { recursive: true, force: true })
+    }
+  })
+
   packageManagers.forEach((packageManager) => {
     fixtures.forEach((fixture) => {
       test(packageManager, fixture)
